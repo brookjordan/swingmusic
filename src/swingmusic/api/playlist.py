@@ -3,6 +3,7 @@ All playlist-related routes.
 """
 
 import json
+import plistlib
 from datetime import datetime
 import pathlib
 from typing import Any
@@ -21,6 +22,12 @@ from swingmusic.lib import playlistlib
 from swingmusic.lib.albumslib import sort_by_track_no
 from swingmusic.lib.home.recentlyadded import get_recently_added_playlist
 from swingmusic.lib.home.recentlyplayed import get_recently_played_playlist
+from swingmusic.lib.playlist_imports import (
+    available_formats,
+    get_importer,
+    library_xml,  # noqa: F401  (registers the importer)
+)
+from swingmusic.lib.playlist_imports.resolver import resolve_paths
 from swingmusic.lib.sortlib import sort_tracks
 from swingmusic.models.playlist import Playlist
 from swingmusic.serializers.playlist import serialize_for_card
@@ -484,3 +491,77 @@ def save_item_as_playlist(body: SavePlaylistAsItemBody):
     playlist.images = [img["image"] for img in images]
 
     return {"playlist": playlist}, 201
+
+
+class ImportPlaylistForm(BaseModel):
+    file: FileStorage = Field(description="The playlist file to import")
+    format: str = Field(
+        ...,
+        description="Importer format key (e.g. 'library.xml')",
+        examples=["library.xml"],
+    )
+    apple_prefix: str | None = Field(
+        default=None,
+        description="Path prefix in the source file to strip during import",
+    )
+    swingmusic_prefix: str | None = Field(
+        default=None,
+        description="Path prefix to substitute in place of apple_prefix",
+    )
+
+
+@api.post("/import")
+def import_playlists(form: ImportPlaylistForm):
+    """
+    Import playlists from an exported library file.
+    """
+    importer_cls = get_importer(form.format)
+    if importer_cls is None:
+        return {
+            "error": f"Unknown format '{form.format}'. Available: {available_formats()}"
+        }, 400
+
+    prefix_map = None
+    if form.apple_prefix and form.swingmusic_prefix is not None:
+        prefix_map = (form.apple_prefix, form.swingmusic_prefix)
+
+    try:
+        result = importer_cls().parse(form.file.stream, prefix_map=prefix_map)
+    except plistlib.InvalidFileException:
+        return {"error": "Could not parse the file"}, 400
+
+    created: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
+    unmatched_total = 0
+
+    for pl in result.playlists:
+        if PlaylistTable.check_exists_by_name(pl.name):
+            skipped.append({"name": pl.name, "reason": "exists"})
+            continue
+
+        resolved = resolve_paths(pl.paths)
+        unmatched_total += resolved.unmatched
+
+        if not resolved.trackhashes:
+            skipped.append({"name": pl.name, "reason": "no_tracks_matched"})
+            continue
+
+        playlist = insert_playlist(pl.name)
+        if playlist is None:
+            skipped.append({"name": pl.name, "reason": "create_failed"})
+            continue
+
+        PlaylistTable.append_to_playlist(playlist.id, resolved.trackhashes)
+        created.append(
+            {
+                "id": playlist.id,
+                "name": pl.name,
+                "trackcount": len(resolved.trackhashes),
+            }
+        )
+
+    return {
+        "created": created,
+        "skipped": skipped,
+        "unmatched": unmatched_total,
+    }
