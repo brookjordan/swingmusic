@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Major Version</key><integer>1</integer>
+	<key>Minor Version</key><integer>1</integer>
+	<key>Application Version</key><string>1.0</string>
+	<key>Tracks</key>
+	<dict>
+		<key>1001</key>
+		<dict>
+			<key>Track ID</key><integer>1001</integer>
+			<key>Name</key><string>Song One</string>
+			<key>Artist</key><string>An Artist</string>
+			<key>Location</key><string>file:///Users/me/Music/iTunes/Music/An%20Artist/Album/01%20Song%20One.mp3</string>
+		</dict>
+		<key>1002</key>
+		<dict>
+			<key>Track ID</key><integer>1002</integer>
+			<key>Name</key><string>Song Two</string>
+			<key>Artist</key><string>An Artist</string>
+			<key>Location</key><string>file:///Users/me/Music/iTunes/Music/An%20Artist/Album/02%20Song%20Two.mp3</string>
+		</dict>
+		<key>1003</key>
+		<dict>
+			<key>Track ID</key><integer>1003</integer>
+			<key>Name</key><string>Streaming Track</string>
+			<key>Artist</key><string>Some Other</string>
+			<key>Location</key><string>https://example.com/stream</string>
+		</dict>
+	</dict>
+	<key>Playlists</key>
+	<array>
+		<dict>
+			<key>Name</key><string>Library</string>
+			<key>Master</key><true/>
+			<key>Playlist ID</key><integer>1</integer>
+			<key>Visible</key><false/>
+			<key>Playlist Items</key>
+			<array>
+				<dict><key>Track ID</key><integer>1001</integer></dict>
+				<dict><key>Track ID</key><integer>1002</integer></dict>
+			</array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Music</string>
+			<key>Playlist ID</key><integer>2</integer>
+			<key>Distinguished Kind</key><integer>4</integer>
+			<key>Music</key><true/>
+			<key>Playlist Items</key>
+			<array>
+				<dict><key>Track ID</key><integer>1001</integer></dict>
+			</array>
+		</dict>
+		<dict>
+			<key>Name</key><string>My Smart Mix</string>
+			<key>Playlist ID</key><integer>3</integer>
+			<key>Smart Info</key><data>AQEAAw==</data>
+			<key>Smart Criteria</key><data>U0xzdAA=</data>
+			<key>Playlist Items</key>
+			<array>
+				<dict><key>Track ID</key><integer>1002</integer></dict>
+			</array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Driving</string>
+			<key>Playlist ID</key><integer>4</integer>
+			<key>Playlist Items</key>
+			<array>
+				<dict><key>Track ID</key><integer>1001</integer></dict>
+				<dict><key>Track ID</key><integer>1002</integer></dict>
+				<dict><key>Track ID</key><integer>9999</integer></dict>
+				<dict><key>Track ID</key><integer>1003</integer></dict>
+			</array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Empty Playlist</string>
+			<key>Playlist ID</key><integer>5</integer>
+		</dict>
+	</array>
+</dict>
+</plist>
